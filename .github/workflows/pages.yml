@@ -1,0 +1,93 @@
+name: Publish Flatpak repository
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
+      - LICENSE
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, sign and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      options: --privileged
+      # Keep the runtimes of the image on a writable volume, outside overlayfs.
+      volumes:
+        - /var/lib/flatpak
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Validate metadata
+        run: |
+          desktop-file-validate org.andbible.AndBible.desktop
+          appstreamcli validate --no-net --explain org.andbible.AndBible.metainfo.xml
+
+      - name: Build
+        run: scripts/build.sh repo builddir
+
+      - name: Sign and assemble the site
+        env:
+          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+          FLATPAK_REPO_URL: ${{ vars.FLATPAK_REPO_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -z "${FLATPAK_GPG_PRIVATE_KEY:-}" ]; then
+            echo "The FLATPAK_GPG_PRIVATE_KEY secret is not set." >&2
+            exit 1
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          printf '%s' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --quiet --import
+
+          # GitHub Pages URL of a project site, unless the repository
+          # variable FLATPAK_REPO_URL says otherwise (custom domains).
+          if [ -z "${FLATPAK_REPO_URL:-}" ]; then
+            FLATPAK_REPO_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          fi
+          export FLATPAK_REPO_URL
+
+          scripts/make-site.sh repo _site
+
+          gpgconf --kill all || true
+          rm -rf "$GNUPGHOME"
+
+      - name: Install from the site and start the application
+        run: scripts/smoke-test.sh _site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

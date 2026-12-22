@@ -1,0 +1,54 @@
+name: Update AndBible
+
+on:
+  schedule:
+    - cron: '23 4,16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-andbible
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Look for a new AndBible release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Update the manifest
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/update-andbible.py
+
+      - name: Commit, push and publish
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+          TAG: ${{ steps.update.outputs.tag }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -a -F - <<EOF
+          Update AndBible to $VERSION
+
+          Package the official Linux build of the upstream release
+          $TAG; the manifest gets the new download URL and checksum
+          and the metainfo file a matching release entry.
+
+          This commit was created by the scheduled update workflow.
+          EOF
+          git push origin HEAD:main
+          # Pushes made with the workflow token do not start other
+          # workflows, so ask for the publication explicitly.
+          gh workflow run pages.yml --ref main

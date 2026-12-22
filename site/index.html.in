@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AndBible for Linux – unofficial Flatpak repository</title>
+  <meta name="description" content="Unofficial Flatpak repository with the AndBible desktop application for Linux.">
+  <link rel="icon" type="image/png" href="icon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f0e3; --card: #fdf9ee; --text: #2b2722; --muted: #6b645a;
+      --accent: #1f3a5a; --accent-text: #ffffff; --border: #e2d9c6; --code: #efe7d6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171a1f; --card: #20252c; --text: #e8e6e1; --muted: #a8a59e;
+        --accent: #d8e6f7; --accent-text: #14202e; --border: #343b45; --code: #2a3038;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 2rem 1rem 3rem; background: var(--bg); color: var(--text);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    }
+    main { max-width: 46rem; margin: 0 auto; }
+    header { display: flex; gap: 1.25rem; align-items: center; margin-bottom: 1.5rem; }
+    header img { width: 6rem; height: 6rem; flex: none; }
+    h1 { font-size: 1.9rem; line-height: 1.2; margin: 0; }
+    h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+    p { margin: .6rem 0; }
+    .tagline { color: var(--muted); margin: .25rem 0 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: .9rem; padding: 1rem 1.25rem; }
+    .notice { border-left: .3rem solid var(--accent); }
+    .button {
+      display: inline-block; padding: .7rem 1.4rem; border-radius: 2rem; font-weight: 600;
+      background: var(--accent); color: var(--accent-text); text-decoration: none;
+    }
+    .button:hover, .button:focus { filter: brightness(1.15); }
+    a { color: var(--accent); }
+    pre {
+      background: var(--code); border-radius: .6rem; padding: .8rem 1rem; overflow-x: auto;
+      font: .9rem/1.5 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    }
+    code { font: .9em ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+    footer { margin-top: 2.5rem; color: var(--muted); font-size: .9rem; }
+    .fingerprint { word-spacing: .15em; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="AndBible icon" width="96" height="96">
+    <div>
+      <h1>AndBible for Linux</h1>
+      <p class="tagline">Unofficial Flatpak repository · version @VERSION@ · x86-64</p>
+    </div>
+  </header>
+
+  <p><a href="https://andbible.org">AndBible</a> is a free, offline Bible study application
+  without ads or tracking. Since version 6 it also runs on the desktop. This site
+  hosts a Flatpak repository with the official Linux build of AndBible, so that it
+  can be installed and kept up to date on any distribution with Flatpak.</p>
+
+  <p class="card notice"><strong>This is a community package.</strong> It is not made,
+  endorsed or supported by the AndBible developers. Please report problems with the
+  Flatpak to the <a href="https://github.com/@GITHUB_REPOSITORY@/issues">packaging
+  repository</a>, not to AndBible.</p>
+
+  <h2>Install</h2>
+  <p><a class="button" href="@FLATPAK_REPO_URL@/org.andbible.AndBible.flatpakref">Install AndBible</a></p>
+  <p>The button opens GNOME Software, KDE Discover or another software centre which
+  handles <code>.flatpakref</code> files. On the command line:</p>
+<pre>flatpak install --user @FLATPAK_REPO_URL@/org.andbible.AndBible.flatpakref</pre>
+  <p>Alternatively, add the repository first and install from it:</p>
+<pre>flatpak remote-add --user --if-not-exists andbible @FLATPAK_REPO_URL@/andbible.flatpakrepo
+flatpak install --user andbible org.andbible.AndBible</pre>
+  <p>The freedesktop.org runtime the application needs comes from
+  <a href="https://flathub.org/setup">Flathub</a>, which therefore has to be set up
+  as well; installing through the <code>.flatpakref</code> file offers to do it for you.</p>
+
+  <h2>Run, update, remove</h2>
+<pre>flatpak run org.andbible.AndBible
+flatpak update --user org.andbible.AndBible
+flatpak uninstall --user org.andbible.AndBible</pre>
+  <p>New AndBible releases are picked up automatically, usually within a day.
+  Your Bibles, notes and settings live in
+  <code>~/.var/app/org.andbible.AndBible/</code>.</p>
+
+  <h2>What is inside</h2>
+  <p>The package contains the
+  <a href="https://github.com/AndBible/and-bible/releases">official Linux build</a>
+  of AndBible (only its launcher configuration is adjusted), which is free
+  software under the
+  <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL, version 3 or later</a>;
+  its source code is in the
+  <a href="https://github.com/AndBible/and-bible">AndBible repository</a>.
+  The packaging itself is available under the Apache License 2.0 in
+  <a href="https://github.com/@GITHUB_REPOSITORY@">@GITHUB_REPOSITORY@</a>, where the
+  whole repository is built and signed by a public GitHub Actions workflow.</p>
+  <p>The repository is signed with the OpenPGP key
+  <a href="andbible-flatpak.gpg">andbible-flatpak.gpg</a>:</p>
+<pre class="fingerprint">@FINGERPRINT@</pre>
+
+  <footer>
+    <p>Last published on @UPDATED@. AndBible is developed by the
+    <a href="https://github.com/AndBible/and-bible">AndBible project</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

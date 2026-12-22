@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AndBible
+Comment=Offline Bible study app
+Exec=andbible %F
+Icon=org.andbible.AndBible
+StartupWMClass=net-bible-desktop-MainKt
+Terminal=false
+Categories=Education;
+Keywords=Bible;Scripture;Study;Commentary;SWORD;
