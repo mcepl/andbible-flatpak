@@ -48,8 +48,8 @@ modules:
       - type: archive
         only-arches:
           - x86_64
-        url: https://github.com/AndBible/and-bible/releases/download/production-1295/andbible-desktop-production-1295-linux-x64.tar.gz
-        sha256: 237189937cf8311a76cee54afdd60f13ab6ee38cfe20701ea6b1eb6d07d17197
+        url: https://github.com/AndBible/and-bible/releases/download/production-1296/andbible-desktop-production-1296-linux-x64.tar.gz
+        sha256: de981e56700f9a6734603fd108f0b84ae2d04000866747880de53f6e240117c8
       - type: file
         path: andbible.sh
       - type: file
